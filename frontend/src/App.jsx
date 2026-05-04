@@ -299,9 +299,14 @@ greet()`}
             <div className="output-box">{output}</div>
           </div>
 
+          <footer className="footer">
+            Made with ❣️ by Rachit Hada
+          </footer>
+
         </div>
       )}
     </div>
+    
   );
 }
 

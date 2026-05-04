@@ -14,6 +14,9 @@ body {
 
 .container {
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 .title {
@@ -166,6 +169,7 @@ body {
   display: flex;
   height: 90vh;
   gap: 12px;
+  flex: 1;
 }
 
 /* Left Panel (Editor) */
@@ -340,4 +344,19 @@ body {
   border: 1px solid #cbd5e1;
   font-family: monospace;
   resize: vertical;
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #64748b;
+
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(6px);
+
+  border-radius: 8px;
 }
