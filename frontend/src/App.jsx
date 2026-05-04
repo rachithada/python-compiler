@@ -47,7 +47,7 @@ function App() {
     setOutput("");
 
     try {
-      const response = await fetch("https://python-compiler-x4ug.onrender.com", {
+      const response = await fetch("https://python-compiler-x4ug.onrender.com/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
