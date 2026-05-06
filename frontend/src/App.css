@@ -360,3 +360,55 @@ body {
 
   border-radius: 8px;
 }
+
+/* ========================= */
+/* SHARE / IMPORT SECTION */
+/* ========================= */
+
+.share-container {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.import-container,
+.share-link-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.import-input,
+.share-link-input {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  min-width: 220px;
+  font-size: 14px;
+}
+
+.import-btn,
+.copy-btn,
+.export-code {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.import-btn:hover,
+.copy-btn:hover,
+.export-code:hover {
+  background: #1d4ed8;
+}
+
+.share-message {
+  color: #16a34a;
+  font-weight: 500;
+}

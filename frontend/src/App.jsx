@@ -3,9 +3,7 @@ import Editor from "@monaco-editor/react";
 import "./App.css";
 
 function App() {
-  const [files, setFiles] = useState([
-    { name: "main.py", code: "" },
-  ]);
+  const [files, setFiles] = useState([{ name: "main.py", code: "" }]);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const [output, setOutput] = useState("");
@@ -27,6 +25,11 @@ function App() {
   const [fontSize, setFontSize] = useState(14);
   const [fontFamily, setFontFamily] = useState("monospace");
 
+  const [shareLink, setShareLink] = useState("");
+  const [message, setMessage] = useState("");
+
+  const [importValue, setImportValue] = useState("");
+
   const handleNameSubmit = () => {
     if (!inputName.trim()) return;
 
@@ -47,7 +50,7 @@ function App() {
     setOutput("");
 
     try {
-      const response = await fetch("https://python-compiler-x4ug.onrender.com/run", {
+      const response = await fetch("http://127.0.0.1:8000/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -114,9 +117,57 @@ function App() {
     setEditingIndex(null);
   };
 
+  const handleExport = async () => {
+    try {
+      // 🔥 get current active file code safely
+      const currentCode = files[activeIndex]?.code || "";
+
+      console.log("EXPORTING:", currentCode);
+
+      const res = await fetch("http://127.0.0.1:8000/save", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          files: files,
+        }),
+      });
+
+      const data = await res.json();
+
+      // 🔥 only store ID
+      setShareLink(data.id);
+
+      setMessage("✅ Code exported!");
+    } catch (err) {
+      console.log(err);
+      setMessage("❌ Export failed");
+    }
+  };
+
+  const handleImport = async () => {
+    try {
+      const id = importValue.trim();
+
+      const res = await fetch(`http://127.0.0.1:8000/code/${id}`);
+
+      const data = await res.json();
+
+      // 🔥 import ALL files
+      setFiles(data.files);
+
+      // open first tab
+      setActiveIndex(0);
+
+      setMessage("✅ Project imported!");
+    } catch (err) {
+      setMessage("❌ Invalid ID");
+    }
+  };
+
   return (
     <div className="container">
-
       {/* Name Modal */}
       {showModal && (
         <div className="modal-overlay">
@@ -133,9 +184,7 @@ function App() {
               }}
             />
 
-            <button onClick={handleNameSubmit}>
-              Start Coding
-            </button>
+            <button onClick={handleNameSubmit}>Start Coding</button>
           </div>
         </div>
       )}
@@ -175,41 +224,76 @@ function App() {
                   fontSize: fontSize,
                 }}
               >
-{`def greet():
+                {`def greet():
     print("Hello ${username || "User"}")
 
 greet()`}
               </pre>
             </div>
 
-            <button onClick={() => setShowSettings(false)}>
-              Close
-            </button>
+            <button onClick={() => setShowSettings(false)}>Close</button>
           </div>
         </div>
       )}
 
       {/* Top Bar */}
       <div className="top-bar">
-        <button
-          className="editor-title"
-          onClick={() => setShowSettings(true)}
-        >
-          Editor
-        </button>
+        {/* LEFT SIDE */}
+        <div className="top-left">
+          <button
+            className="editor-title"
+            onClick={() => setShowSettings(true)}
+          >
+            Editor
+          </button>
+        </div>
 
-        {username && (
-          <p className="welcome">Welcome, {username} 👋</p>
-        )}
+        {/* CENTER */}
+        <div className="share-container">
+          <button className="export-code" onClick={handleExport}>
+            Export Code
+          </button>
+
+          <div className="import-container">
+            <input
+              className="import-input"
+              placeholder="Paste project ID"
+              value={importValue}
+              onChange={(e) => setImportValue(e.target.value)}
+            />
+
+            <button className="import-btn" onClick={handleImport}>
+              Import Code
+            </button>
+          </div>
+
+          {shareLink && (
+            <div className="share-link-container">
+              <input className="share-link-input" value={shareLink} readOnly />
+
+              <button
+                className="copy-btn"
+                onClick={() => navigator.clipboard.writeText(shareLink)}
+              >
+                Copy
+              </button>
+            </div>
+          )}
+
+          {message && <p className="share-message">{message}</p>}
+        </div>
+
+        {/* RIGHT SIDE */}
+        <div className="top-right">
+          {username && <p className="welcome">Welcome, {username} 👋</p>}
+        </div>
       </div>
 
       {!showModal && !showSettings && (
         <div className="main">
-
           {/* LEFT */}
           <div className="editor-panel">
             <div className="panel-header header-flex">
-
               <div className="tabs">
                 {files.map((file, index) => (
                   <div
@@ -299,14 +383,10 @@ greet()`}
             <div className="output-box">{output}</div>
           </div>
 
-          <footer className="footer">
-            Made with ❣️ by Rachit Hada
-          </footer>
-
+          <footer className="footer">Made with ❣️ by Rachit Hada</footer>
         </div>
       )}
     </div>
-    
   );
 }
 
