@@ -3,9 +3,8 @@ import Editor from "@monaco-editor/react";
 import "./App.css";
 
 function App() {
+  const API = "http://127.0.0.1:8000";
 
-  const API = "https://python-compiler-x4ug.onrender.com";
-  
   const [files, setFiles] = useState([{ name: "main.py", code: "" }]);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -33,6 +32,9 @@ function App() {
 
   const [importValue, setImportValue] = useState("");
 
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const handleNameSubmit = () => {
     if (!inputName.trim()) return;
 
@@ -53,7 +55,7 @@ function App() {
     setOutput("");
 
     try {
-      const response = await fetch(fetch(`${API}/run`), {
+      const response = await fetch(`${API}/run`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -169,6 +171,16 @@ function App() {
     }
   };
 
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(shareLink);
+
+    setCopied(true);
+
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  };
+
   return (
     <div className="container">
       {/* Name Modal */}
@@ -239,6 +251,75 @@ greet()`}
         </div>
       )}
 
+      {/* SHARE MODAL */}
+      {showShareModal && (
+        <div
+          className="share-modal-overlay"
+          onClick={() => setShowShareModal(false)}
+        >
+          <div className="share-modal" onClick={(e) => e.stopPropagation()}>
+            <h2 className="share-modal-title">Share Project</h2>
+
+            {/* EXPORT */}
+            <div className="share-section">
+              <label className="share-label">Export Project</label>
+
+              <div className="share-row">
+                <button className="share-modal-btn" onClick={handleExport}>
+                  Export
+                </button>
+
+                {shareLink && (
+                  <>
+                    <input
+                      className="share-modal-input"
+                      value={shareLink}
+                      readOnly
+                    />
+
+                    <button
+                      className={`share-modal-btn ${
+                        copied ? "copy-success" : ""
+                      }`}
+                      onClick={handleCopy}
+                    >
+                      {copied ? "✔" : "Copy"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* IMPORT */}
+            <div className="share-section">
+              <label className="share-label">Import Project</label>
+
+              <div className="share-row">
+                <input
+                  className="share-modal-input"
+                  placeholder="Paste project ID"
+                  value={importValue}
+                  onChange={(e) => setImportValue(e.target.value)}
+                />
+
+                <button className="share-modal-btn" onClick={handleImport}>
+                  Import
+                </button>
+              </div>
+            </div>
+
+            {message && <p className="share-status">{message}</p>}
+
+            <button
+              className="close-share-modal"
+              onClick={() => setShowShareModal(false)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Top Bar */}
       <div className="top-bar">
         {/* LEFT SIDE */}
@@ -253,37 +334,12 @@ greet()`}
 
         {/* CENTER */}
         <div className="share-container">
-          <button className="export-code" onClick={handleExport}>
-            Export Code
+          <button
+            className="export-code"
+            onClick={() => setShowShareModal(true)}
+          >
+            Share Project
           </button>
-
-          <div className="import-container">
-            <input
-              className="import-input"
-              placeholder="Paste project ID"
-              value={importValue}
-              onChange={(e) => setImportValue(e.target.value)}
-            />
-
-            <button className="import-btn" onClick={handleImport}>
-              Import Code
-            </button>
-          </div>
-
-          {shareLink && (
-            <div className="share-link-container">
-              <input className="share-link-input" value={shareLink} readOnly />
-
-              <button
-                className="copy-btn"
-                onClick={() => navigator.clipboard.writeText(shareLink)}
-              >
-                Copy
-              </button>
-            </div>
-          )}
-
-          {message && <p className="share-message">{message}</p>}
         </div>
 
         {/* RIGHT SIDE */}
