@@ -3,7 +3,7 @@ import Editor from "@monaco-editor/react";
 import "./App.css";
 
 function App() {
-  const API = "http://127.0.0.1:8000";
+  const API = "https://python-compiler-x4ug.onrender.com";
 
   const [files, setFiles] = useState([{ name: "main.py", code: "" }]);
   const [activeIndex, setActiveIndex] = useState(0);
