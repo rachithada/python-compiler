@@ -3,6 +3,9 @@ import Editor from "@monaco-editor/react";
 import "./App.css";
 
 function App() {
+
+  const API = "https://python-compiler-x4ug.onrender.com";
+  
   const [files, setFiles] = useState([{ name: "main.py", code: "" }]);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -50,7 +53,7 @@ function App() {
     setOutput("");
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/run", {
+      const response = await fetch(fetch(`${API}/run`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -124,7 +127,7 @@ function App() {
 
       console.log("EXPORTING:", currentCode);
 
-      const res = await fetch("http://127.0.0.1:8000/save", {
+      const res = await fetch(`${API}/save`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -150,7 +153,7 @@ function App() {
     try {
       const id = importValue.trim();
 
-      const res = await fetch(`http://127.0.0.1:8000/code/${id}`);
+      const res = await fetch(`${API}/code/${id}`);
 
       const data = await res.json();
 
